@@ -1,341 +1,248 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>영신고등학교 교내 응급 대응 가이드</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #181a1f;
-      --sub: #555b66;
-      --danger: #d92d20;
-      --danger-bg: #fef3f2;
-      --primary: #155eef;
-      --primary-bg: #eff4ff;
-      --safe: #067647;
-      --safe-bg: #ecfdf3;
-      --border: #e4e7ec;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 44px;
-    }
-    .emergency-bar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--danger);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-    }
-    .emergency-bar .title { font-weight: 700; font-size: 15px; }
-    .emergency-bar .actions { display: flex; gap: 8px; }
-    .btn-call {
-      background: #fff;
-      color: var(--danger);
-      text-decoration: none;
-      font-weight: 800;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .btn-infirmary {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.45);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .container { max-width: 780px; margin: 16px auto; padding: 0 14px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    h2 { font-size: 17px; margin-bottom: 10px; }
-    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .pill {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .pill.danger-pill.active {
-      background: var(--danger);
-      border-color: var(--danger);
-    }
-    .info-box {
-      background: var(--primary-bg);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 14px;
-      margin-top: 8px;
-    }
-    .info-box strong { display: block; margin-bottom: 4px; color: var(--primary); font-size: 15px; }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 10px;
-      margin-bottom: 6px;
-    }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .map-box {
-      border: 1px solid #d0d7de;
-      border-radius: 12px;
-      padding: 10px;
-      background: #fcfcfd;
-    }
-    .step-list { list-style: none; margin-top: 10px; }
-    .step-list li {
-      background: #f9fafb;
-      border-left: 4px solid var(--primary);
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    .step-list li.caution {
-      background: var(--danger-bg);
-      border-left-color: var(--danger);
-    }
-    .report-box {
-      background: var(--safe-bg);
-      border: 1px solid #abefc6;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 14px;
-    }
-    .copy-btn {
-      margin-top: 10px;
-      background: var(--safe);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .disclaimer {
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 12px;
-    }
-  </style>
-</head>
-<body>
-  <div class="emergency-bar">
-    <div class="title">🚨 영신고 응급 대응</div>
-    <div class="actions">
-      <button class="btn-infirmary" onclick="alert('보건실 / 교무실(053-235-4747) / 행정실(053-235-4700) 연락처를 실제 내선번호로 수정하세요.')">교내 연락처</button>
-      <a class="btn-call" href="tel:119">119 전화</a>
-    </div>
-  </div>
-
-  <div class="container">
-    <!-- 1. 위치 기반 AED & 보건실 동선 -->
-    <div class="card">
-      <h2>1. 내 위치 선택 (상세 구조 · AED · 보건실 동선)</h2>
-      <div class="pill-group" id="locationButtons"></div>
-      <div class="info-box" id="locationInfo"></div>
-
-      <div class="legend">
-        <span><i class="dot" style="background:#155eef"></i>내 위치</span>
-        <span><i class="dot" style="background:#d92d20"></i>AED 위치</span>
-        <span><i class="dot" style="background:#067647"></i>보건실</span>
-        <span><i class="dot" style="background:#f59e0b"></i>계단/이동 포인트</span>
-      </div>
-      <div class="map-box" id="mapArea"></div>
-    </div>
-
-    <!-- 2. 상황별 응급처치 순서 -->
-    <div class="card">
-      <h2>2. 응급 상황 선택</h2>
-      <div class="pill-group" id="situationButtons"></div>
-      <ul class="step-list" id="stepList"></ul>
-    </div>
-
-    <!-- 3. 119 신고 요약 도우미 -->
-    <div class="card">
-      <h2>3. 119 신고 요약 문장</h2>
-      <div class="pill-group" id="statusButtons">
-        <button class="pill danger-pill active" data-status="의식·호흡 없음 (심정지 의심)" onclick="setStatus(this)">의식·호흡 없음</button>
-        <button class="pill" data-status="의식 있으나 통증·출혈 있음" onclick="setStatus(this)">의식 있음(부상/통증)</button>
-        <button class="pill" data-status="어지러움·실신 후 회복 중" onclick="setStatus(this)">실신/어지러움</button>
-      </div>
-      <div class="report-box" id="reportText"></div>
-      <button class="copy-btn" onclick="copyReport()">신고 문장 복사하기</button>
-      <p class="disclaimer">
-        ※ 본 웹앱은 영신고등학교 초기 대응을 돕는 보조 안내이며, 위급 시 119 신고 및 보건교사·교직원·의료진 안내가 최우선입니다. 실제 호실·AED 비치 위치는 교내 확인 후 수정해 주세요.
-      </p>
-    </div>
-  </div>
-
   <script>
-    // 영신고등학교 실제 구조/호실/AED 위치에 맞게 수정하세요.
-    const LOCATIONS = {
-      "본관 1층": {
-        aed: "본관 1층 중앙현관 / 주복도 인근 (실제 위치 확인 후 기입)",
-        infirmary: "본관 1층 보건실 (실제 위치·호실 확인 후 기입)",
-        route: "주복도를 따라 이동하며 중앙 계단 및 현관 동선을 확인하세요. 이동 시 뛰다 넘어지지 않도록 주의합니다.",
-        svg: `
-          <svg viewBox="0 0 520 230" width="100%" role="img" aria-label="본관 1층 상세 구조도">
-            <rect x="0" y="0" width="520" height="230" rx="10" fill="#f8fafc"/>
-            <!-- 본관 E자 형태 외곽 -->
-            <path d="M35 25 H485 V65 H120 V105 H420 V140 H120 V180 H485 V210 H35 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <!-- 주복도 라인 -->
-            <rect x="65" y="38" width="405" height="16" fill="#e2e8f0" rx="3"/>
-            <text x="265" y="50" font-size="10" fill="#334155" text-anchor="middle" font-weight="600">본관 1층 주복도</text>
-            <!-- 구역 표시 -->
-            <rect x="145" y="72" width="110" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
-            <text x="200" y="88" font-size="10" fill="#475569" text-anchor="middle">교실/특별실 구역</text>
+    const FLOORS = {
+      "본관동 1F": {
+        summary: "보건실·당직실·상담실·Wee Cafe·학원장실·행정실·시청각실·체육실 구역",
+        aed: "본관 1층 보건실 앞(피난안내도 범례 기준) 및 주동선 인근 확인",
+        infirmary: "본관동 1F 우측 하단 구역(보건실)",
+        goal: { x: 455, y: 172, label: "보건실" },
+        zones: [
+          {
+            name: "보건실·우측 구역",
+            move: "현재 보건실 구역입니다. 응급처치 물품 및 AED 비치 여부를 확인하고, 외부 이송이 필요하면 주복도·출입구 동선을 확보하세요.",
+            ux: 455, uy: 175
+          },
+          {
+            name: "당직실·상담실·행정실 라인",
+            move: "중앙/좌측 복도를 따라 이동하면 보건실 및 외부 출입구로 연결됩니다. 교무·당직 라인과도 가까워 도움 요청이 빠릅니다.",
+            ux: 245, uy: 120
+          },
+          {
+            name: "시청각실·음악실·체육실 라인",
+            move: "복도를 따라 중앙 동선으로 나온 뒤 보건실 방향으로 이동하세요. 다수 인원이 모인 공간이므로 통로를 넓게 확보하세요.",
+            ux: 210, uy: 65
+          }
+        ],
+        svg: (ux, uy, gx, gy, gLabel) => `
+          <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="본관동 1F 상세 구조도">
+            <rect width="540" height="220" rx="10" fill="#f8fafc"/>
+            <rect x="130" y="15" width="75" height="90" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="167" y="45" font-size="9" fill="#334155" text-anchor="middle">음악실·예술</text>
+            <text x="167" y="78" font-size="9" fill="#334155" text-anchor="middle">시청각실</text>
 
-            <rect x="145" y="148" width="135" height="26" rx="4" fill="#ecfdf3" stroke="#86efac"/>
-            <text x="212" y="164" font-size="10" fill="#067647" text-anchor="middle" font-weight="700">보건실 구역(확인 필요)</text>
+            <rect x="130" y="110" width="160" height="45" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="210" y="136" font-size="9.5" fill="#334155" text-anchor="middle">당직실 · 상담실 · 행정실 · 인쇄실</text>
 
-            <!-- 계단 -->
-            <rect x="330" y="72" width="60" height="26" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
-            <text x="360" y="88" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700">중앙 계단</text>
+            <rect x="235" y="55" width="55" height="35" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="262" y="76" font-size="9" fill="#92400e" text-anchor="middle" font-weight="700">계단/화장실</text>
 
-            <!-- 동선 화살표 -->
-            <polyline points="85,120 85,46 290,46 290,161 282,161" fill="none" stroke="#155eef" stroke-width="3" stroke-dasharray="6,4"/>
-            <line x1="290" y1="46" x2="435" y2="46" stroke="#d92d20" stroke-width="2.5" stroke-dasharray="4,4"/>
+            <rect x="425" y="15" width="70" height="120" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="460" y="42" font-size="9" fill="#334155" text-anchor="middle">문서실·역사관</text>
+            <text x="460" y="95" font-size="9" fill="#334155" text-anchor="middle">체육실</text>
 
-            <!-- 마커 -->
-            <circle cx="85" cy="120" r="9" fill="#155eef"/>
-            <text x="85" y="138" font-size="10" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <rect x="425" y="145" width="70" height="48" rx="5" fill="#ecfdf3" stroke="#16a34a" stroke-width="1.5"/>
+            <text x="460" y="167" font-size="10" fill="#067647" text-anchor="middle" font-weight="700">보건실</text>
+            <text x="460" y="181" font-size="8" fill="#067647" text-anchor="middle">(AED 인근)</text>
 
-            <circle cx="435" cy="46" r="9" fill="#d92d20"/>
-            <text x="435" y="30" font-size="10" fill="#d92d20" text-anchor="middle" font-weight="700">AED</text>
-
-            <circle cx="212" cy="161" r="9" fill="#067647"/>
+            <line x1="${ux}" y1="${uy}" x2="${gx}" y2="${gy}" stroke="#155eef" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <circle cx="${ux}" cy="${uy}" r="8" fill="#155eef"/>
+            <text x="${ux}" y="${Math.max(14, uy - 11)}" font-size="9" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <circle cx="433" cy="154" r="6" fill="#d92d20"/>
+            <text x="405" y="152" font-size="8.5" fill="#d92d20" font-weight="700">AED</text>
+            <text x="${gx}" y="${gy + 16}" font-size="8.5" fill="#067647" text-anchor="middle" font-weight="700">${gLabel}</text>
           </svg>
         `
       },
-      "본관 2층": {
-        aed: "본관 2층 복도/계단참 인근 (실제 위치 확인 후 기입)",
-        infirmary: "본관 1층 보건실 (계단 이용 1층 이동)",
-        route: "2층 복도를 따라 가까운 계단으로 이동한 뒤 1층 보건실로 내려가세요. 부상자가 있으면 무리하게 업지 말고 교직원·119에 도움을 요청하세요.",
-        svg: `
-          <svg viewBox="0 0 520 230" width="100%" role="img" aria-label="본관 2층 상세 구조도">
-            <rect x="0" y="0" width="520" height="230" rx="10" fill="#f8fafc"/>
-            <path d="M35 25 H485 V65 H120 V105 H420 V140 H120 V180 H485 V210 H35 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <rect x="65" y="38" width="405" height="16" fill="#e2e8f0" rx="3"/>
-            <text x="265" y="50" font-size="10" fill="#334155" text-anchor="middle" font-weight="600">본관 2층 주복도</text>
+      "본관동 2F": {
+        summary: "국어1~6실·사회1~4실·1학년교무실·교무센터·도서실·방송실·진로활동실 구역",
+        aed: "본관 1층 보건실 앞(계단 통해 1F 이동)",
+        infirmary: "본관동 1F 보건실",
+        goal: { x: 215, y: 130, label: "계단→1F" },
+        zones: [
+          {
+            name: "국어·1학년교무실·진로실(우측)",
+            move: "2층 복도를 따라 계단으로 이동한 뒤 1층으로 내려가 보건실로 가세요. 급한 출혈·화상은 흐르는 물/압박 등 1차 처치를 먼저 진행하세요.",
+            ux: 445, uy: 95
+          },
+          {
+            name: "국어3~6실·교무센터(중앙)",
+            move: "중앙 복도 계단을 이용해 1층으로 내려간 뒤 보건실로 이동하세요.",
+            ux: 285, uy: 115
+          },
+          {
+            name: "사회1~4실·도서실(좌측)",
+            move: "좌측/중앙 복도를 따라 계단으로 이동한 뒤 1층 보건실로 향하세요.",
+            ux: 145, uy: 95
+          }
+        ],
+        svg: (ux, uy, gx, gy, gLabel) => `
+          <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="본관동 2F 상세 구조도">
+            <rect width="540" height="220" rx="10" fill="#f8fafc"/>
+            <rect x="115" y="20" width="70" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="150" y="65" font-size="9" fill="#334155" text-anchor="middle">사회1~4실</text>
+            <rect x="95" y="150" width="60" height="32" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="125" y="169" font-size="9" fill="#334155" text-anchor="middle">도서실</text>
 
-            <rect x="150" y="72" width="140" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
-            <text x="220" y="90" font-size="10" fill="#475569" text-anchor="middle">2층 교실/학습 구역</text>
+            <rect x="245" y="20" width="70" height="110" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="280" y="75" font-size="9" fill="#334155" text-anchor="middle">국어3~6실</text>
+            <rect x="220" y="150" width="140" height="30" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="290" y="169" font-size="9" fill="#334155" text-anchor="middle">교무센터 · 문서실 · 사회4실</text>
 
-            <rect x="330" y="72" width="75" height="28" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
-            <text x="367" y="90" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700">계단→1층</text>
+            <rect x="415" y="20" width="75" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="452" y="65" font-size="9" fill="#334155" text-anchor="middle">국어1~2·진로</text>
+            <rect x="415" y="150" width="80" height="30" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="455" y="169" font-size="8.5" fill="#334155" text-anchor="middle">1학년교무실</text>
 
-            <rect x="150" y="148" width="150" height="28" rx="4" fill="#ecfdf3" stroke="#86efac"/>
-            <text x="225" y="166" font-size="10" fill="#067647" text-anchor="middle" font-weight="700">1층 보건실 방향</text>
+            <rect x="195" y="118" width="40" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="215" y="133" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">계단</text>
 
-            <polyline points="110,162 110,46 367,46 367,72" fill="none" stroke="#155eef" stroke-width="3" stroke-dasharray="6,4"/>
-            <line x1="220" y1="46" x2="220" y2="38" stroke="#d92d20" stroke-width="2.5"/>
-
-            <circle cx="110" cy="162" r="9" fill="#155eef"/>
-            <text x="110" y="180" font-size="10" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
-
-            <circle cx="220" cy="46" r="9" fill="#d92d20"/>
-            <text x="220" y="20" font-size="10" fill="#d92d20" text-anchor="middle" font-weight="700">2층 AED</text>
-
-            <circle cx="367" cy="86" r="8" fill="#f59e0b"/>
+            <line x1="${ux}" y1="${uy}" x2="${gx}" y2="${gy}" stroke="#155eef" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <circle cx="${ux}" cy="${uy}" r="8" fill="#155eef"/>
+            <text x="${ux}" y="${Math.max(14, uy - 11)}" font-size="9" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <text x="${gx}" y="${gy + 18}" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">${gLabel}</text>
           </svg>
         `
       },
-      "본관 3층": {
-        aed: "본관 3층 복도/계단참 인근 (실제 위치 확인 후 기입)",
-        infirmary: "본관 1층 보건실 (계단 이용 1층 이동)",
-        route: "가장 가까운 계단으로 1층까지 내려간 뒤 보건실로 이동하세요. 심정지·호흡곤란 등 긴급 상황에서는 내려가려 지체하지 말고 즉시 119 신고와 CPR을 우선하세요.",
-        svg: `
-          <svg viewBox="0 0 520 230" width="100%" role="img" aria-label="본관 3층 상세 구조도">
-            <rect x="0" y="0" width="520" height="230" rx="10" fill="#f8fafc"/>
-            <path d="M35 25 H485 V65 H120 V105 H420 V140 H120 V180 H485 V210 H35 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <rect x="65" y="38" width="405" height="16" fill="#e2e8f0" rx="3"/>
-            <text x="265" y="50" font-size="10" fill="#334155" text-anchor="middle" font-weight="600">본관 3층 주복도</text>
+      "본관동 3F": {
+        summary: "수학1~4실·영어1~3실·일본어1실·2학년교무실·컴퓨터실·미술실·3층 도서관 구역",
+        aed: "본관 1층 보건실 앞(계단 통해 1F 이동)",
+        infirmary: "본관동 1F 보건실",
+        goal: { x: 215, y: 130, label: "계단→1F" },
+        zones: [
+          {
+            name: "영어1~3실·일본어1실·2학년교무실(우측)",
+            move: "3층 복도를 따라 계단으로 이동한 뒤 1층 보건실로 내려가세요. 의식·호흡 이상 시 즉시 119 신고 및 심폐소생술을 우선합니다.",
+            ux: 455, uy: 85
+          },
+          {
+            name: "수학1~4실·미술실·3층 도서관(중앙)",
+            move: "중앙 계단을 통해 1층으로 내려간 뒤 보건실로 이동하세요.",
+            ux: 280, uy: 80
+          },
+          {
+            name: "사회5~7실·공용2실·컴퓨터실(좌측)",
+            move: "좌측/중앙 계단을 이용해 1층으로 내려간 뒤 보건실로 이동하세요.",
+            ux: 145, uy: 95
+          }
+        ],
+        svg: (ux, uy, gx, gy, gLabel) => `
+          <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="본관동 3F 상세 구조도">
+            <rect width="540" height="220" rx="10" fill="#f8fafc"/>
+            <rect x="110" y="18" width="75" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="147" y="65" font-size="9" fill="#334155" text-anchor="middle">공용2·사회5~7</text>
+            <rect x="110" y="152" width="175" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="197" y="170" font-size="8.5" fill="#334155" text-anchor="middle">정보실 · 컴퓨터실1~2 · 홈베이스</text>
 
-            <rect x="150" y="72" width="140" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
-            <text x="220" y="90" font-size="10" fill="#475569" text-anchor="middle">3층 교실/특별실</text>
+            <rect x="245" y="18" width="70" height="115" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="280" y="65" font-size="9" fill="#334155" text-anchor="middle">수학1~4실</text>
+            <rect x="295" y="152" width="105" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="347" y="170" font-size="8.5" fill="#334155" text-anchor="middle">I-Room · 3층 도서관</text>
 
-            <rect x="330" y="72" width="75" height="28" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
-            <text x="367" y="90" font-size="10" fill="#92400e" text-anchor="middle" font-weight="700">계단→1층</text>
+            <rect x="420" y="18" width="75" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="457" y="65" font-size="9" fill="#334155" text-anchor="middle">영어1~3·일본어1</text>
+            <rect x="415" y="152" width="85" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="457" y="170" font-size="8.5" fill="#334155" text-anchor="middle">2학년교무실·협의실</text>
 
-            <polyline points="435,195 435,46 367,46 367,72" fill="none" stroke="#155eef" stroke-width="3" stroke-dasharray="6,4"/>
-            <line x1="250" y1="46" x2="367" y2="46" stroke="#d92d20" stroke-width="2.5" stroke-dasharray="4,4"/>
+            <rect x="195" y="118" width="40" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="215" y="133" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">계단</text>
 
-            <circle cx="435" cy="195" r="9" fill="#155eef"/>
-            <text x="435" y="212" font-size="10" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
-
-            <circle cx="250" cy="46" r="9" fill="#d92d20"/>
-            <text x="250" y="20" font-size="10" fill="#d92d20" text-anchor="middle" font-weight="700">3층 AED</text>
-
-            <circle cx="367" cy="86" r="8" fill="#f59e0b"/>
+            <line x1="${ux}" y1="${uy}" x2="${gx}" y2="${gy}" stroke="#155eef" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <circle cx="${ux}" cy="${uy}" r="8" fill="#155eef"/>
+            <text x="${ux}" y="${Math.max(14, uy - 11)}" font-size="9" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <text x="${gx}" y="${gy + 18}" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">${gLabel}</text>
           </svg>
         `
       },
-      "교내 캠퍼스(본관·벽파관·운동장)": {
-        aed: "본관 / 벽파관 / 운동장 인근 비치 위치 확인 후 기입",
-        infirmary: "본관 1층 보건실",
-        route: "운동장·벽파관 등 야외/별도 동선에서 발생 시 주변 교직원에게 알리고, 119 구급차가 진입할 수 있는 교문·통로 위치를 함께 안내하세요.",
-        svg: `
-          <svg viewBox="0 0 520 230" width="100%" role="img" aria-label="영신고 캠퍼스 배치 개략도">
-            <rect x="0" y="0" width="520" height="230" rx="10" fill="#f8fafc"/>
-            <!-- 본관 -->
-            <rect x="35" y="25" width="210" height="75" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <text x="140" y="52" font-size="12" fill="#1e293b" text-anchor="middle" font-weight="700">본관 (보건실)</text>
-            <text x="140" y="72" font-size="10" fill="#067647" text-anchor="middle" font-weight="600">보건실 1층 위치</text>
+      "본관동 4F": {
+        summary: "수학5~9실·영어4~8실·공용3~8실·과학1~2실·물리·화학·생물실·3학년교무실 구역",
+        aed: "본관 1층 보건실 앞(계단 통해 1F 이동)",
+        infirmary: "본관동 1F 보건실",
+        goal: { x: 215, y: 130, label: "계단→1F" },
+        zones: [
+          {
+            name: "영어4~8실·공용3~4실·3학년교무실(우측)",
+            move: "4층 복도를 따라 계단으로 내려간 뒤 1층 보건실로 이동하세요. 화학·실험실 부상 시 세안·냉각 등 상황별 조치를 먼저 확인하세요.",
+            ux: 455, uy: 85
+          },
+          {
+            name: "수학5~9실·공용5~6실·물리·화학실(중앙)",
+            move: "중앙 계단을 통해 1층으로 내려간 뒤 보건실로 이동하세요.",
+            ux: 280, uy: 80
+          },
+          {
+            name: "과학1~2실·공용7~8실(좌측)",
+            move: "좌측/중앙 계단을 이용해 1층으로 내려간 뒤 보건실로 이동하세요.",
+            ux: 145, uy: 85
+          }
+        ],
+        svg: (ux, uy, gx, gy, gLabel) => `
+          <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="본관동 4F 상세 구조도">
+            <rect width="540" height="220" rx="10" fill="#f8fafc"/>
+            <rect x="110" y="18" width="75" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="147" y="65" font-size="9" fill="#334155" text-anchor="middle">과학1~2·공용7~8</text>
+            <rect x="110" y="152" width="175" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="197" y="170" font-size="8.5" fill="#334155" text-anchor="middle">수학7~9실 · 진로진학실 · 홈베이스</text>
 
-            <!-- 벽파관 -->
-            <rect x="280" y="25" width="115" height="75" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-            <text x="337" y="65" font-size="12" fill="#1e293b" text-anchor="middle" font-weight="700">벽파관</text>
+            <rect x="245" y="18" width="70" height="115" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="280" y="65" font-size="9" fill="#334155" text-anchor="middle">수학5~6·공용5~6</text>
+            <rect x="295" y="152" width="105" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="347" y="170" font-size="8.5" fill="#334155" text-anchor="middle">영어7~8실 · 물리·화학실</text>
 
-            <!-- 운동장/외부 -->
-            <rect x="35" y="125" width="360" height="80" rx="8" fill="#ecfdf3" stroke="#86efac" stroke-width="2"/>
-            <text x="215" y="192" font-size="11" fill="#067647" text-anchor="middle" font-weight="600">운동장 / 교내 동선 구역</text>
+            <rect x="420" y="18" width="75" height="125" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="457" y="65" font-size="9" fill="#334155" text-anchor="middle">영어4~6·공용3~4</text>
+            <rect x="415" y="152" width="85" height="28" rx="4" fill="#fff" stroke="#64748b"/>
+            <text x="457" y="170" font-size="8.5" fill="#334155" text-anchor="middle">3학년교무실·협의실</text>
 
-            <!-- 교문/진입 표시 -->
-            <rect x="415" y="125" width="75" height="80" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-            <text x="452" y="162" font-size="11" fill="#92400e" text-anchor="middle" font-weight="700">진입/통로</text>
-            <text x="452" y="178" font-size="9" fill="#92400e" text-anchor="middle">119 안내</text>
+            <rect x="195" y="118" width="40" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="215" y="133" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">계단</text>
 
-            <polyline points="110,155 110,100 140,100" fill="none" stroke="#155eef" stroke-width="3" stroke-dasharray="6,4"/>
-            <circle cx="110" cy="155" r="9" fill="#155eef"/>
-            <text x="110" y="173" font-size="10" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <line x1="${ux}" y1="${uy}" x2="${gx}" y2="${gy}" stroke="#155eef" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <circle cx="${ux}" cy="${uy}" r="8" fill="#155eef"/>
+            <text x="${ux}" y="${Math.max(14, uy - 11)}" font-size="9" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <text x="${gx}" y="${gy + 18}" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">${gLabel}</text>
+          </svg>
+        `
+      },
+      "식당 1F": {
+        summary: "식당·교직원식당·조리실·영양사실·세척실·휴게실 구역",
+        aed: "본관 1층 보건실 앞 등 인근 비치 위치 확인",
+        infirmary: "본관동 1F 보건실",
+        goal: { x: 362, y: 166, label: "출입구" },
+        zones: [
+          {
+            name: "식당 홀·교직원식당",
+            move: "식당 출입구를 통해 외부/본관 이동 동선으로 나오세요. 기도폐쇄(음식물 걸림)나 화상/미끄럼 사고 시 주변 교직원과 119에 즉시 알리세요.",
+            ux: 270, uy: 120
+          },
+          {
+            name: "조리실·영양사실·세척실(상단)",
+            move: "뜨거운 조리 기구·열원·바닥 물기를 피한 안전한 동선으로 이동하고, 화상 시 흐르는 시원한 물로 먼저 식히세요.",
+            ux: 330, uy: 65
+          }
+        ],
+        svg: (ux, uy, gx, gy, gLabel) => `
+          <svg viewBox="0 0 540 220" width="100%" role="img" aria-label="식당 1F 상세 구조도">
+            <rect width="540" height="220" rx="10" fill="#f8fafc"/>
+            <rect x="130" y="25" width="280" height="165" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
 
-            <circle cx="220" cy="82" r="9" fill="#d92d20"/>
-            <text x="220" y="68" font-size="9" fill="#d92d20" text-anchor="middle" font-weight="700">AED</text>
+            <rect x="145" y="38" width="60" height="55" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="175" y="68" font-size="9" fill="#334155" text-anchor="middle">휴게실·영양실</text>
 
-            <circle cx="140" cy="82" r="9" fill="#067647"/>
+            <rect x="220" y="38" width="175" height="55" rx="4" fill="#fff7ed" stroke="#fdba74"/>
+            <text x="307" y="68" font-size="9.5" fill="#9a3412" text-anchor="middle" font-weight="600">조리실 · 세척실 구역</text>
+
+            <rect x="145" y="102" width="250" height="45" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="270" y="128" font-size="10" fill="#1e293b" text-anchor="middle" font-weight="700">식당 홀</text>
+
+            <rect x="145" y="152" width="145" height="28" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="217" y="170" font-size="9" fill="#334155" text-anchor="middle">교직원식당</text>
+
+            <rect x="330" y="152" width="65" height="28" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="362" y="170" font-size="9" fill="#92400e" text-anchor="middle" font-weight="700">출입구</text>
+
+            <line x1="${ux}" y1="${uy}" x2="${gx}" y2="${gy}" stroke="#155eef" stroke-width="2.5" stroke-dasharray="5,4"/>
+            <circle cx="${ux}" cy="${uy}" r="8" fill="#155eef"/>
+            <text x="${ux}" y="${Math.max(14, uy - 11)}" font-size="9" fill="#155eef" text-anchor="middle" font-weight="700">내 위치</text>
+            <text x="${gx}" y="${gy + 16}" font-size="8.5" fill="#92400e" text-anchor="middle" font-weight="700">${gLabel}</text>
           </svg>
         `
       }
@@ -344,50 +251,128 @@
     const SITUATIONS = {
       "의식·호흡 없음": {
         steps: [
-          { text: "1단계: 주변 안전을 확인하고 어깨를 두드리며 반응과 정상 호흡을 확인하세요. 없으면 즉시 119에 신고하고 AED와 주변 도움을 요청하세요.", caution: false },
-          { text: "2단계: 가슴 중앙(흉골 아래쪽 절반)을 깍지 낀 두 손으로 강하고 빠르게 압박하세요(분당 100~120회, 깊이 약 5cm).", caution: false },
-          { text: "3단계: AED 도착 즉시 전원을 켜고 패드를 붙인 뒤 음성 지시에 따르세요. 심장리듬 분석 및 전기충격 시에는 환자에게서 떨어지세요.", caution: true }
+          { text: "1단계: 주변 안전을 확인하고 어깨를 가볍게 두드리며 의식·정상 호흡을 확인하세요. 반응이 없거나 비정상 호흡이면 즉시 119 신고 및 AED·도움을 요청하세요.", caution: false },
+          { text: "2단계: 가슴 중앙(흉골 아래쪽 절반)에 깍지 낀 두 손으로 분당 100~120회 속도로 깊게(약 5cm) 압박하세요.", caution: false },
+          { text: "3단계: AED 도착 시 전원을 켜고 패드 부착·리듬 분석·전기충격 안내에 따르세요. 분석 및 충격 시에는 환자에게서 떨어져야 합니다.", caution: true }
         ]
       },
       "출혈": {
         steps: [
-          { text: "1단계: 혈액 접촉을 피하기 위해 장갑이나 비닐 등 보호 장구를 착용하세요.", caution: false },
-          { text: "2단계: 깨끗한 거즈나 천으로 상처 부위를 직접 강하게 눌러 지혈하세요.", caution: false },
-          { text: "3단계: 출혈이 멈추지 않거나 출혈량이 많으면 즉시 119에 신고하고 보건실·의료진에게 인계하세요.", caution: true }
+          { text: "1단계: 체액·혈액 직접 접촉을 피하기 위해 장갑이나 보호 수단을 활용하세요.", caution: false },
+          { text: "2단계: 깨끗한 거즈나 천으로 상처 부위를 직접 꾹 눌러 지혈하세요.", caution: false },
+          { text: "3단계: 지혈이 되지 않거나 출혈량이 많으면 즉시 119에 신고하고 보건실·의료진에게 인계하세요.", caution: true }
         ]
       },
       "화상": {
         steps: [
-          { text: "1단계: 뜨거운 물·열원으로부터 안전한 곳으로 이동하세요.", caution: false },
-          { text: "2단계: 화상 부위를 흐르는 시원한 물로 충분히 식히세요(얼음을 직접 대지 마세요).", caution: false },
+          { text: "1단계: 열원·뜨거운 액체·전열기 등 위험 요소로부터 안전한 곳으로 이동하세요.", caution: false },
+          { text: "2단계: 화상 부위를 흐르는 시원한 물로 충분히 식히세요. 얼음을 직접 대거나 간장·연고 등을 임의로 바르지 마세요.", caution: false },
           { text: "3단계: 물집을 터뜨리지 말고 깨끗한 거즈로 덮은 뒤 보건실 또는 119 도움을 받으세요.", caution: true }
+        ]
+      },
+      "기도폐쇄(질식)": {
+        steps: [
+          { text: "1단계: 기침을 할 수 있는지 확인하고, 말을 못 하거나 숨을 못 쉬면 즉시 119 신고 및 주변 도움을 요청하세요.", caution: false },
+          { text: "2단계: 의식이 있는 성인·소아라면 등 두드리기·복부 밀어내기 등 교육받은 응급처치 지침에 따라 이물질 배출을 시도하세요.", caution: false },
+          { text: "3단계: 갑자기 의식을 잃으면 바닥에 눕히고 심폐소생술(CPR) 절차로 전환하세요.", caution: true }
         ]
       }
     };
 
-    let currentLoc = Object.keys(LOCATIONS)[0];
+    let currentFloor = Object.keys(FLOORS)[0];
+    let currentZoneIdx = 0;
+    let customPos = null; // { x, y } 형태로 사용자가 직접 찍은 좌표 저장
     let currentSit = Object.keys(SITUATIONS)[0];
     let currentStatus = "의식·호흡 없음 (심정지 의심)";
 
-    function renderLocations() {
-      const wrap = document.getElementById("locationButtons");
-      wrap.innerHTML = "";
-      Object.keys(LOCATIONS).forEach((loc) => {
+    function getActiveCoords(floorData, activeZone) {
+      if (customPos) return customPos;
+      return { x: activeZone.ux, y: activeZone.uy };
+    }
+
+    function renderFloors() {
+      const fWrap = document.getElementById("floorButtons");
+      fWrap.innerHTML = "";
+      Object.keys(FLOORS).forEach((fl) => {
         const btn = document.createElement("button");
-        btn.className = "pill" + (loc === currentLoc ? " active" : "");
-        btn.textContent = loc;
-        btn.onclick = () => { currentLoc = loc; renderLocations(); renderReport(); };
-        wrap.appendChild(btn);
+        btn.className = "pill" + (fl === currentFloor ? " active" : "");
+        btn.textContent = fl;
+        btn.onclick = () => {
+          currentFloor = fl;
+          currentZoneIdx = 0;
+          customPos = null;
+          renderFloors();
+          renderReport();
+        };
+        fWrap.appendChild(btn);
       });
 
-      const d = LOCATIONS[currentLoc];
-      document.getElementById("locationInfo").innerHTML = `
-        <strong>${currentLoc} 기준 안내</strong>
-        AED 위치: ${d.aed}<br/>
-        보건실 위치: ${d.infirmary}<br/>
-        이동 안내: ${d.route}
+      const floorData = FLOORS[currentFloor];
+      const zWrap = document.getElementById("zoneButtons");
+      zWrap.innerHTML = "";
+      floorData.zones.forEach((z, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (!customPos && idx === currentZoneIdx ? " active" : "");
+        btn.textContent = z.name;
+        btn.onclick = () => {
+          currentZoneIdx = idx;
+          customPos = null;
+          renderFloors();
+          renderReport();
+        };
+        zWrap.appendChild(btn);
+      });
+
+      const resetBtn = document.createElement("button");
+      resetBtn.className = "pill";
+      resetBtn.textContent = "위치 초기화";
+      resetBtn.onclick = () => {
+        customPos = null;
+        renderFloors();
+        renderReport();
+      };
+      zWrap.appendChild(resetBtn);
+
+      const activeZone = floorData.zones[currentZoneIdx];
+      const coords = getActiveCoords(floorData, activeZone);
+      const posLabel = customPos
+        ? `직접 지정 좌표(${coords.x}, ${coords.y})`
+        : activeZone.name;
+
+      document.getElementById("floorInfo").innerHTML = `
+        <strong>${currentFloor} · ${posLabel}</strong>
+        <ul class="detail-list">
+          <li><b>내 위치 지정 팁:</b> 아래 구조도를 직접 누르거나 터치하면 '내 위치'가 해당 지점으로 이동합니다.</li>
+          <li><b>층 주요 실:</b> ${floorData.summary}</li>
+          <li><b>AED 안내:</b> ${floorData.aed}</li>
+          <li><b>보건실 위치:</b> ${floorData.infirmary}</li>
+          <li><b>이동 동선:</b> ${activeZone.move}</li>
+        </ul>
       `;
-      document.getElementById("mapArea").innerHTML = d.svg;
+
+      const mapArea = document.getElementById("mapArea");
+      mapArea.innerHTML = floorData.svg(
+        coords.x,
+        coords.y,
+        floorData.goal.x,
+        floorData.goal.y,
+        floorData.goal.label
+      );
+
+      const svgEl = mapArea.querySelector("svg");
+      if (svgEl) {
+        svgEl.style.cursor = "crosshair";
+        svgEl.addEventListener("click", (e) => {
+          const rect = svgEl.getBoundingClientRect();
+          const scaleX = 540 / rect.width;
+          const scaleY = 220 / rect.height;
+          const clickX = Math.max(15, Math.min(525, Math.round((e.clientX - rect.left) * scaleX)));
+          const clickY = Math.max(20, Math.min(200, Math.round((e.clientY - rect.top) * scaleY)));
+          customPos = { x: clickX, y: clickY };
+          renderFloors();
+          renderReport();
+        });
+      }
     }
 
     function renderSituations() {
@@ -419,7 +404,12 @@
     }
 
     function renderReport() {
-      const text = `대구광역시 동구 팔공로50길 32 영신고등학교 ${currentLoc}에서 응급 상황이 발생했습니다. 환자 상태는 '${currentStatus}'이며, 현재 '${currentSit}' 상황입니다.`;
+      const floorData = FLOORS[currentFloor];
+      const zoneName = floorData.zones[currentZoneIdx].name;
+      const locDetail = customPos
+        ? `${currentFloor} (${zoneName} 인근, 도면 좌표 ${customPos.x},${customPos.y})`
+        : `${currentFloor} (${zoneName})`;
+      const text = `대구광역시 동구 팔공로50길 32 영신고등학교 ${locDetail}에서 응급 상황이 발생했습니다. 환자 상태는 '${currentStatus}'이며, 현재 '${currentSit}' 상황입니다. 비상연락처 053-235-4700.`;
       document.getElementById("reportText").textContent = text;
     }
 
@@ -432,9 +422,7 @@
       });
     }
 
-    renderLocations();
+    renderFloors();
     renderSituations();
     renderReport();
   </script>
-</body>
-</html>
