@@ -1070,7 +1070,11 @@
     renderFloors();
     renderMapAndRoute();
     renderSituations();
-    renderReport();
+    renderReport();  
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
   </script>
 </body>
 </html>
