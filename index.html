@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>교내 응급 대응 가이드</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #181a1f;
+      --sub: #555b66;
+      --danger: #d92d20;
+      --danger-bg: #fef3f2;
+      --primary: #155eef;
+      --primary-bg: #eff4ff;
+      --safe: #067647;
+      --safe-bg: #ecfdf3;
+      --border: #e4e7ec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .emergency-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--danger);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .emergency-bar .title { font-weight: 700; font-size: 15px; }
+    .emergency-bar .actions { display: flex; gap: 8px; }
+    .btn-call {
+      background: #fff;
+      color: var(--danger);
+      text-decoration: none;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .btn-infirmary {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.45);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .container { max-width: 720px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 { font-size: 17px; margin-bottom: 10px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .pill.danger-pill.active {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+    .info-box {
+      background: var(--primary-bg);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .info-box strong { display: block; margin-bottom: 4px; color: var(--primary); }
+    .map-box {
+      margin-top: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafbfd;
+    }
+    .step-list { list-style: none; margin-top: 10px; }
+    .step-list li {
+      background: #f9fafb;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .step-list li.caution {
+      background: var(--danger-bg);
+      border-left-color: var(--danger);
+    }
+    .report-box {
+      background: var(--safe-bg);
+      border: 1px solid #abefc6;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      background: var(--safe);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .disclaimer {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="emergency-bar">
+    <div class="title">🚨 교내 응급 대응</div>
+    <div class="actions">
+      <button class="btn-infirmary" onclick="alert('보건실 내선/연락처: 학교 보건실 번호로 수정하세요')">보건실 연락</button>
+      <a class="btn-call" href="tel:119">119 전화</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 1. 위치 기반 AED & 보건실 동선 -->
+    <div class="card">
+      <h2>1. 내 위치 선택 (AED · 보건실 안내)</h2>
+      <div class="pill-group" id="locationButtons"></div>
+      <div class="info-box" id="locationInfo"></div>
+      <div class="map-box" id="mapArea"></div>
+    </div>
+
+    <!-- 2. 상황별 응급처치 순서 -->
+    <div class="card">
+      <h2>2. 응급 상황 선택</h2>
+      <div class="pill-group" id="situationButtons"></div>
+      <ul class="step-list" id="stepList"></ul>
+    </div>
+
+    <!-- 3. 119 신고 요약 도우미 -->
+    <div class="card">
+      <h2>3. 119 신고 요약 문장</h2>
+      <div class="pill-group" id="statusButtons">
+        <button class="pill danger-pill active" data-status="의식·호흡 없음 (심정지 의심)" onclick="setStatus(this)">의식·호흡 없음</button>
+        <button class="pill" data-status="의식 있으나 통증·출혈 있음" onclick="setStatus(this)">의식 있음(부상/통증)</button>
+        <button class="pill" data-status="어지러움·실신 후 회복 중" onclick="setStatus(this)">실신/어지러움</button>
+      </div>
+      <div class="report-box" id="reportText"></div>
+      <button class="copy-btn" onclick="copyReport()">신고 문장 복사하기</button>
+      <p class="disclaimer">
+        ※ 본 웹앱은 교내 초기 대응을 돕는 보조 안내이며, 응급 상황에서는 119 신고 및 교직원·보건교사·의료진의 지시가 최우선입니다.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 우리 학교 실제 정보에 맞게 수정하세요.
+    const LOCATIONS = {
+      "본관 1층": {
+        aed: "본관 1층 중앙현관 안내데스크 옆",
+        infirmary: "본관 1층 보건실 (중앙 복도 동쪽)",
+        route: "현재 위치 기준 가장 가까운 AED는 중앙현관 쪽, 보건실은 동쪽 복도로 이동하세요.",
+        xUser: 110, xAed: 210, xInf: 300
+      },
+      "본관 3층": {
+        aed: "본관 3층 중앙 계단참 옆",
+        infirmary: "본관 1층 보건실 (중앙 계단으로 1층 이동)",
+        route: "3층 계단참 AED를 먼저 확인하고, 보건실 이동 시 계단 이용 시 낙상에 주의하세요.",
+        xUser: 140, xAed: 200, xInf: 290
+      },
+      "체육관/운동장": {
+        aed: "체육관 출입구 벽면 또는 본관 1층 현관",
+        infirmary: "본관 1층 보건실 (운동장/체육관 연결 통로 이용)",
+        route: "주변 교직원에게 알리고 가장 가까운 AED 위치를 확인한 뒤 이동 동선을 확보하세요.",
+        xUser: 80, xAed: 190, xInf: 310
+      }
+    };
+
+    const SITUATIONS = {
+      "의식·호흡 없음": {
+        steps: [
+          { text: "1단계: 주변 안전을 확인하고 어깨를 두드리며 의식을 확인하세요. 반응과 정상 호흡이 없으면 즉시 119에 신고하고 AED를 요청하세요.", caution: false },
+          { text: "2단계: 가슴 중앙(흉골 아래쪽 절반)을 깍지 낀 두 손으로 강하고 빠르게 압박하세요(분당 100~120회, 깊이 약 5cm).", caution: false },
+          { text: "3단계: AED가 도착하면 전원을 켜고 음성 안내에 따라 패드를 부착한 뒤, 분석 및 제세동 중에는 환자에게서 떨어지세요.", caution: true }
+        ]
+      },
+      "출혈": {
+        steps: [
+          { text: "1단계: 혈액 접촉을 피하기 위해 장갑이나 비닐 등 보호 장구를 활용하세요.", caution: false },
+          { text: "2단계: 깨끗한 거즈나 천으로 상처 부위를 직접 강하게 눌러 지혈하세요.", caution: false },
+          { text: "3단계: 출혈이 멈추지 않거나 출혈량이 많으면 즉시 119에 신고하고 보건실·의료진에게 인계하세요.", caution: true }
+        ]
+      },
+      "화상": {
+        steps: [
+          { text: "1단계: 뜨거운 물·열원으로부터 안전한 곳으로 이동하세요.", caution: false },
+          { text: "2단계: 화상 부위를 흐르는 시원한 물로 충분히 식히세요(얼음을 직접 대지 마세요).", caution: false },
+          { text: "3단계: 물집을 터뜨리지 말고 깨끗한 거즈로 덮은 뒤 보건실 또는 119 도움을 받으세요.", caution: true }
+        ]
+      }
+    };
+
+    let currentLoc = Object.keys(LOCATIONS)[0];
+    let currentSit = Object.keys(SITUATIONS)[0];
+    let currentStatus = "의식·호흡 없음 (심정지 의심)";
+
+    function renderLocations() {
+      const wrap = document.getElementById("locationButtons");
+      wrap.innerHTML = "";
+      Object.keys(LOCATIONS).forEach((loc) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (loc === currentLoc ? " active" : "");
+        btn.textContent = loc;
+        btn.onclick = () => { currentLoc = loc; renderLocations(); renderReport(); };
+        wrap.appendChild(btn);
+      });
+
+      const d = LOCATIONS[currentLoc];
+      document.getElementById("locationInfo").innerHTML = `
+        <strong>${currentLoc} 기준 안내</strong>
+        AED 위치: ${d.aed}<br/>
+        보건실 위치: ${d.infirmary}<br/>
+        이동 팁: ${d.route}
+      `;
+
+      document.getElementById("mapArea").innerHTML = `
+        <svg viewBox="0 0 380 95" width="100%" role="img" aria-label="층별 위치 안내도">
+          <rect x="10" y="12" width="360" height="70" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="${d.xUser}" y1="47" x2="${d.xAed}" y2="47" stroke="#155eef" stroke-width="3" stroke-dasharray="5,4"/>
+          <line x1="${d.xAed}" y1="47" x2="${d.xInf}" y2="47" stroke="#067647" stroke-width="3" stroke-dasharray="5,4"/>
+          <circle cx="${d.xUser}" cy="47" r="10" fill="#155eef"/>
+          <text x="${d.xUser}" y="74" font-size="10" text-anchor="middle" fill="#155eef" font-weight="700">내 위치</text>
+          <circle cx="${d.xAed}" cy="47" r="10" fill="#d92d20"/>
+          <text x="${d.xAed}" y="28" font-size="10" text-anchor="middle" fill="#d92d20" font-weight="700">AED</text>
+          <circle cx="${d.xInf}" cy="47" r="10" fill="#067647"/>
+          <text x="${d.xInf}" y="74" font-size="10" text-anchor="middle" fill="#067647" font-weight="700">보건실</text>
+        </svg>
+      `;
+    }
+
+    function renderSituations() {
+      const wrap = document.getElementById("situationButtons");
+      wrap.innerHTML = "";
+      Object.keys(SITUATIONS).forEach((sit) => {
+        const btn = document.createElement("button");
+        btn.className = "pill" + (sit === currentSit ? " active" : "");
+        btn.textContent = sit;
+        btn.onclick = () => { currentSit = sit; renderSituations(); };
+        wrap.appendChild(btn);
+      });
+
+      const list = document.getElementById("stepList");
+      list.innerHTML = "";
+      SITUATIONS[currentSit].steps.forEach((s) => {
+        const li = document.createElement("li");
+        if (s.caution) li.className = "caution";
+        li.textContent = s.text;
+        list.appendChild(li);
+      });
+    }
+
+    function setStatus(btn) {
+      document.querySelectorAll("#statusButtons .pill").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      currentStatus = btn.dataset.status;
+      renderReport();
+    }
+
+    function renderReport() {
+      const text = `[학교명 입력] ${currentLoc}에서 응급 상황이 발생했습니다. 환자 상태는 '${currentStatus}'이며, 현재 '${currentSit}' 상황입니다.`;
+      document.getElementById("reportText").textContent = text;
+    }
+
+    function copyReport() {
+      const text = document.getElementById("reportText").textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        alert("119 신고 요약 문장이 복사되었습니다.");
+      }).catch(() => {
+        alert("문장을 길게 눌러 복사해 주세요:\n" + text);
+      });
+    }
+
+    renderLocations();
+    renderSituations();
+    renderReport();
+  </script>
+</body>
+</html>
